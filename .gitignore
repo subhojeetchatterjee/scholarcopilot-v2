@@ -13,3 +13,4 @@ node_modules/
 coverage/
 dist/
 .server-state/
+.vercel
