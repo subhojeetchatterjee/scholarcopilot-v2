@@ -105,11 +105,14 @@ project to a GitHub repository first; both providers deploy from that repository
    `https://<project-ref>.supabase.co/auth/v1/callback` as the OAuth client's
    authorized redirect URI. Keep Google OAuth in Testing and add only approved
    accounts as test users.
-5. Restrict access: apply `supabase/migrations/202612080001_signup_allowlist.sql`
-   in the Supabase SQL Editor, then approve accounts with
-   `insert into public.allowed_signup_emails (email) values ('you@gmail.com');`.
-   Set `ALLOWED_EMAILS` on Render to the same comma-separated emails so only
-   approved accounts can run scans.
+5. Restrict access: run `supabase/migrations/202612080002_access_gate.sql` in
+   the Supabase SQL Editor, then enable it under **Authentication → Hooks →
+   Before User Created** (Postgres function `before_user_created_allowlist`).
+   Approve accounts with
+   `insert into public.allowed_signup_emails (email) values ('you@gmail.com');`
+   and set `ALLOWED_EMAILS` on Render to the same comma-separated emails.
+   Unapproved accounts cannot sign up, are signed out by the web app, and cannot
+   run scans.
 6. Test sign-in, a complete scan, and the dashboard on the production URL.
 
 New users create their account through the Google sign-up flow; only Google

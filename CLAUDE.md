@@ -24,7 +24,7 @@ Env: root `.env` (backend; see `.env.example`) and `frontend/.env.local` (`NEXT_
 
 For a fresh Supabase database, apply `202612060001_private_scholarship_searches.sql`. For an existing database with the original schema, apply `202612060002_allow_multiple_searches.sql` to remove the previous per-user uniqueness constraint. Keep the per-user RLS policy enabled.
 
-Access is invite-only in two layers: `202612080001_signup_allowlist.sql` adds a `before insert` trigger on `auth.users` that rejects any email not in `public.allowed_signup_emails` (populate it from the SQL Editor; never commit real emails), and the backend rejects scans from emails outside the comma-separated `ALLOWED_EMAILS` env var (unset = any verified Google user). Do not rely on Google OAuth Testing mode alone.
+Access is invite-only in three layers, all keyed on `public.allowed_signup_emails` (populate it from the SQL Editor; never commit real emails): `202612080002_access_gate.sql` adds the `before_user_created_allowlist` Auth Hook (must be enabled under Authentication → Hooks → Before User Created) that rejects unapproved signups; `middleware.ts` signs out any session whose email has no row in that table (RLS exposes only the user's own row) and redirects to `/signin?error=not_approved`; and the backend rejects scans from emails outside the comma-separated `ALLOWED_EMAILS` env var (unset = any verified Google user). Approved users must be in both the table and `ALLOWED_EMAILS`. Do not rely on Google OAuth Testing mode, and note that triggers on `auth.users` did not block Google signups.
 
 ## Architecture
 

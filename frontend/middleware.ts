@@ -48,6 +48,24 @@ export async function middleware(request: NextRequest) {
     }
     return NextResponse.redirect(signInUrl);
   }
+  if (signedInUser) {
+    // Only emails in public.allowed_signup_emails may use the app. RLS lets a user
+    // see only their own row, so an empty result means "not approved".
+    const { data: approval, error: approvalError } = await supabase
+      .from("allowed_signup_emails")
+      .select("email")
+      .limit(1);
+    if (approvalError) {
+      return new NextResponse("Could not verify account access.", { status: 503 });
+    }
+    if (!approval || approval.length === 0) {
+      await supabase.auth.signOut();
+      const redirect = NextResponse.redirect(new URL("/signin?error=not_approved", request.url));
+      response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+      return redirect;
+    }
+  }
+
   if ((pathname === "/signin" || pathname === "/signup") && signedInUser) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }

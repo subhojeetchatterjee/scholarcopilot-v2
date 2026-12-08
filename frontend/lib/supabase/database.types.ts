@@ -22,6 +22,12 @@ export type SearchRow = {
 export type Database = {
   public: {
     Tables: {
+      allowed_signup_emails: {
+        Row: { email: string; created_at: string };
+        Insert: { email: string; created_at?: string };
+        Update: { email?: string; created_at?: string };
+        Relationships: [];
+      };
       scholarship_searches: {
         Row: SearchRow;
         Insert: Omit<SearchRow, "id" | "created_at" | "completed_at" | "result" | "failure_message"> &
