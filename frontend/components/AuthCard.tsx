@@ -18,6 +18,8 @@ export function AuthCard({ mode }: { mode: "signin" | "signup" }) {
     const authError = new URLSearchParams(window.location.search).get("error");
     if (authError === "google_auth_failed") {
       setError("Google sign-in could not be completed. Please try again.");
+    } else if (authError === "not_approved") {
+      setError("This Google account is not approved for ScholarCopilot. Ask the owner for access.");
     } else if (authError === "google_required") {
       setError("Use a Google account with a verified email to access ScholarCopilot.");
     }

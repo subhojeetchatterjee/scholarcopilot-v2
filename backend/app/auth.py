@@ -11,6 +11,13 @@ class AuthenticatedUser:
     email: str
 
 
+def _allowed_emails() -> frozenset[str] | None:
+    """Return the approved emails from ALLOWED_EMAILS, or None when no allowlist is configured."""
+    raw = os.getenv("ALLOWED_EMAILS", "")
+    emails = frozenset(email.strip().casefold() for email in raw.split(",") if email.strip())
+    return emails or None
+
+
 def _auth_config() -> tuple[str, str]:
     supabase_url = os.getenv("SUPABASE_URL")
     anon_key = os.getenv("SUPABASE_ANON_KEY")
@@ -89,6 +96,10 @@ async def verify_google_user(
         or not (user.get("email_confirmed_at") or user.get("confirmed_at"))
     ):
         raise HTTPException(status_code=403, detail="Sign in with a Google account that has a verified email.")
+
+    allowed = _allowed_emails()
+    if allowed is not None and email.strip().casefold() not in allowed:
+        raise HTTPException(status_code=403, detail="This account is not approved for ScholarCopilot.")
 
     user_id = user.get("id")
     if not isinstance(user_id, str) or not user_id:

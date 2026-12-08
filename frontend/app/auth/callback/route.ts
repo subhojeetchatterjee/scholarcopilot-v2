@@ -21,7 +21,17 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const code = request.nextUrl.searchParams.get("code");
+  const params = request.nextUrl.searchParams;
+  const providerError = params.get("error_description") ?? params.get("error");
+  if (providerError) {
+    // Supabase reports a signup blocked by the allowlist trigger as a database error.
+    const notApproved = /database error|not approved/i.test(providerError);
+    return NextResponse.redirect(
+      new URL(`/signin?error=${notApproved ? "not_approved" : "google_auth_failed"}`, request.url),
+    );
+  }
+
+  const code = params.get("code");
   if (!code) {
     return NextResponse.redirect(new URL("/signin?error=google_auth_failed", request.url));
   }
